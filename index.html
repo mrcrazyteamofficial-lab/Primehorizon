@@ -335,9 +335,9 @@
 
   <div class="bottom-bar">
     <button class="bottom-btn" onclick="showAll()"><span>📋</span>All</button>
+    <button class="bottom-btn" onclick="showSpecialOrders()"><span>📝</span>Special</button>
     <button class="bottom-btn" onclick="openIssue()"><span>🐞</span>Report</button>
     <button class="bottom-btn" onclick="openShare()"><span>📤</span>Share</button>
-    <button class="bottom-btn" onclick="window.print()"><span>🖨️</span>Print</button>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -560,42 +560,78 @@ const DEFAULT_DATA = {
   ]
 };
 
+const DB = "https://website-create-ec499-default-rtdb.firebaseio.com";
+const CUSTOM_PATH = "/hafiz_sweets/custom_items";
+const ISSUES_PATH = "/hafiz_sweets/issues";
+const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
+
 let data = {};
 let customItems = [];
 let currentCategory = 'ALL';
 let audioCtx = null;
+let specialOrdersData = null;
 
 function init() {
-  loadCustom();
-  mergeData();
-  renderTabs();
-  renderCategories();
-  setupSearch();
-  checkBanner();
+  loadCustom().then(() => {
+    mergeData();
+    renderTabs();
+    renderCategories();
+    setupSearch();
+    checkBanner();
+  });
 }
 
-function loadCustom() {
-  try { customItems = JSON.parse(localStorage.getItem('hafiz_custom_items') || '[]'); }
-  catch(e) { customItems = []; }
+async function loadCustom() {
+  try {
+    const r = await fetch(DB + CUSTOM_PATH + ".json?t=" + Date.now());
+    if (r.ok) {
+      const c = await r.json();
+      customItems = Array.isArray(c) ? c : [];
+      localStorage.setItem('hafiz_custom_items', JSON.stringify(customItems));
+    } else {
+      customItems = JSON.parse(localStorage.getItem('hafiz_custom_items') || '[]');
+    }
+  } catch (e) {
+    try { customItems = JSON.parse(localStorage.getItem('hafiz_custom_items') || '[]'); }
+    catch (x) { customItems = []; }
+  }
+}
+
+function isNewItem(item) {
+  if (!item.addedAt) return true; // legacy
+  return (Date.now() - item.addedAt) < SEVEN_DAYS;
 }
 
 function mergeData() {
   data = JSON.parse(JSON.stringify(DEFAULT_DATA));
   customItems.forEach(item => {
     if (data[item.category]) {
-      data[item.category].unshift({ name: item.name, urdu: item.urdu, code: item.code, isNew: true });
+      data[item.category].unshift({
+        name: item.name,
+        urdu: item.urdu,
+        code: item.code,
+        isNew: isNewItem(item),
+        addedAt: item.addedAt
+      });
     }
   });
 }
 
 function renderTabs() {
-  const cats = ['ALL', ...Object.keys(data)];
-  document.getElementById('tabs').innerHTML = cats.map(cat =>
-    `<button class="tab ${cat===currentCategory?'active':''}" onclick="selectCategory('${cat}')">${cat==='ALL'?'📋 All':cat}</button>`
-  ).join('');
+  const cats = ['ALL', 'SPECIAL', ...Object.keys(data)];
+  document.getElementById('tabs').innerHTML = cats.map(cat => {
+    let label = cat;
+    if (cat === 'ALL') label = '📋 All';
+    else if (cat === 'SPECIAL') label = '📝 Special Orders';
+    return `<button class="tab ${cat===currentCategory?'active':''}" onclick="selectCategory('${cat}')">${label}</button>`;
+  }).join('');
 }
 
 function renderCategories() {
+  if (currentCategory === 'SPECIAL') {
+    renderSpecialOrdersView();
+    return;
+  }
   const query = document.getElementById('searchInput').value.trim().toLowerCase();
   let html = '', total = 0;
   Object.keys(data).forEach(cat => {
@@ -634,10 +670,15 @@ function selectCategory(cat) {
   currentCategory = cat;
   playClick();
   renderTabs();
-  renderCategories();
+  if (cat === 'SPECIAL') {
+    loadAndShowSpecialOrders();
+  } else {
+    renderCategories();
+  }
   document.getElementById('searchInput').value = '';
 }
 function showAll() { selectCategory('ALL'); }
+function showSpecialOrders() { selectCategory('SPECIAL'); }
 
 function setupSearch() {
   let t;
@@ -674,7 +715,132 @@ function playClick() {
 }
 
 function checkBanner() {
-  document.getElementById('newBanner').classList.toggle('show', customItems.length > 0);
+  const hasNew = customItems.some(isNewItem);
+  document.getElementById('newBanner').classList.toggle('show', hasNew);
+  if (hasNew) {
+    document.getElementById('newBanner').textContent = '✨ New items added! Pink NEW badge (last 7 days)';
+  }
+}
+
+/* ========== SPECIAL ORDERS (TODAY from Order Sheet) ========== */
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+async function loadAndShowSpecialOrders() {
+  document.getElementById('categoriesContainer').innerHTML = '<div class="empty" style="padding:40px;text-align:center;">Loading today\'s special orders…</div>';
+  document.getElementById('noResults').classList.remove('show');
+  try {
+    const day = todayStr();
+    const r = await fetch(DB + "/orderdesk_days/" + encodeURIComponent(day) + ".json?t=" + Date.now());
+    let sheets = [];
+    if (r.ok) {
+      const j = await r.json();
+      if (j && Array.isArray(j.sheets)) sheets = j.sheets;
+    }
+    specialOrdersData = { day, sheets };
+    renderSpecialOrdersView();
+  } catch (e) {
+    document.getElementById('categoriesContainer').innerHTML = '<div class="empty" style="padding:40px;text-align:center;">Could not load orders. Check connection.</div>';
+  }
+}
+
+function sideLabel(side) {
+  if (side === 'fc') return 'Fresh Cream';
+  if (side === 'sweets') return 'Sweet';
+  if (side === 'dry') return 'Dry';
+  return 'Other';
+}
+function sideColor(side) {
+  if (side === 'fc') return '#9a3412';
+  if (side === 'sweets') return '#065f46';
+  if (side === 'dry') return '#92400e';
+  return '#3730a3';
+}
+function formatOrderDetail(o, side) {
+  const names = [];
+  if (o.name1) names.push(o.name1);
+  if (o.name2) names.push(o.name2);
+  if (o.name3) names.push(o.name3);
+  if (!names.length && o.nameOnCakeEn) names.push(o.nameOnCakeEn);
+  if (!names.length && o.customerName && o.customerName !== '—') names.push(o.customerName);
+  const nameStr = names.length ? names.join(' · ') : '';
+  const qty = o.qty && o.qty !== '—' ? o.qty : '';
+  const flavour = o.flavour || '';
+  const detail = (o.detailUrdu || '').trim();
+  const delivery = o.delivery || '';
+  let lines = [];
+  if (qty) lines.push(`<b>Qty:</b> ${qty}`);
+  if (flavour) lines.push(`<b>Flavour:</b> ${flavour}`);
+  if (nameStr) lines.push(`<b>Name:</b> ${nameStr}`);
+  if (delivery) lines.push(`<b>Delivery:</b> ${delivery}`);
+  if (detail) lines.push(`<div style="margin-top:4px;font-family:'Noto Nastaliq Urdu',serif;direction:rtl;text-align:right;color:#444;line-height:1.5;">${detail.replace(/\n/g,'<br>')}</div>`);
+  return lines.join('<br>') || '—';
+}
+
+function renderSpecialOrdersView() {
+  const host = document.getElementById('categoriesContainer');
+  if (!specialOrdersData) {
+    host.innerHTML = '<div class="empty">No data</div>';
+    return;
+  }
+  const { day, sheets } = specialOrdersData;
+  // Group by shop with full order list
+  const shopMap = {};
+  let totalOrders = 0;
+  (sheets || []).forEach(s => {
+    ['sweets','fc','other','dry'].forEach(side => {
+      (s[side] || []).forEach(o => {
+        const shop = (o.shopName || '—').trim() || '—';
+        if (!shopMap[shop]) shopMap[shop] = { count: 0, orders: [] };
+        shopMap[shop].count += 1;
+        shopMap[shop].orders.push({ side, o });
+        totalOrders += 1;
+      });
+    });
+  });
+  const shops = Object.keys(shopMap).sort((a,b) => shopMap[b].count - shopMap[a].count);
+
+  let html = `
+    <div class="category-section">
+      <div class="category-title">📝 Special Orders — Today (${day})</div>
+      <div style="background:#fff;border-radius:14px;padding:16px;box-shadow:0 4px 15px rgba(139,69,19,0.12);margin-bottom:12px;">
+        <div style="font-size:1.1rem;font-weight:700;color:#8B4513;margin-bottom:12px;">Total Orders Today: ${totalOrders}</div>
+        ${shops.length === 0 ? '<p style="color:#888;">Aaj koi special order nahi hai.</p>' : ''}
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          ${shops.map(shop => {
+            const info = shopMap[shop];
+            return `
+            <div style="border:1.5px solid #E8D5C4;border-radius:12px;overflow:hidden;background:#FFF8F0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:linear-gradient(135deg,#8B4513,#5D2E0C);color:#fff;">
+                <strong style="font-size:1rem;">${shop}</strong>
+                <span style="background:rgba(255,255,255,0.25);font-weight:700;padding:4px 12px;border-radius:20px;font-size:0.85rem;">${info.count} order${info.count>1?'s':''}</span>
+              </div>
+              <div style="padding:10px 12px;display:flex;flex-direction:column;gap:8px;">
+                ${info.orders.map((it, i) => `
+                  <div style="background:#fff;border-radius:10px;padding:10px 12px;border:1px solid #E8D5C4;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                      <span style="font-size:0.72rem;font-weight:700;color:${sideColor(it.side)};background:rgba(0,0,0,0.04);padding:2px 8px;border-radius:6px;">${sideLabel(it.side)}</span>
+                      <span style="font-size:0.75rem;color:#888;">#${i+1}</span>
+                    </div>
+                    <div style="font-size:0.88rem;color:#2C1810;line-height:1.45;">${formatOrderDetail(it.o, it.side)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+      <div style="background:linear-gradient(135deg,#FFF8F0,#FFE8D0);border-radius:14px;padding:18px;border:1px solid #E8D5C4;text-align:center;font-family:'Noto Nastaliq Urdu',serif;direction:rtl;line-height:1.8;">
+        <p style="font-size:1rem;color:#2C1810;font-weight:600;margin-bottom:8px;">یہ اسپیشل آرڈر شیٹ ہے یہاں صرف وہ آرڈر شو ہو گے جو ہیڈ آفس سے لکھے جائیں گے</p>
+        <p style="font-size:0.95rem;color:#5D2E0C;margin-bottom:6px;">شکریہ</p>
+        <p style="font-size:0.85rem;color:#8B4513;">For any issue call & message <strong>03257436319</strong></p>
+      </div>
+    </div>
+  `;
+  host.innerHTML = html;
+  document.getElementById('noResults').classList.remove('show');
 }
 
 /* ========== SHARE ========== */
@@ -725,7 +891,7 @@ function openIssue() {
 }
 function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 
-function submitIssue() {
+async function submitIssue() {
   const name = document.getElementById('issueName').value.trim() || 'Anonymous';
   const desc = document.getElementById('issueDesc').value.trim();
   if (!desc) { showToast('Please describe the issue'); return; }
@@ -733,6 +899,13 @@ function submitIssue() {
   try { issues = JSON.parse(localStorage.getItem('hafiz_issues')||'[]'); } catch(e) {}
   issues.push({ name, desc, time: new Date().toISOString() });
   localStorage.setItem('hafiz_issues', JSON.stringify(issues));
+  try {
+    await fetch(DB + ISSUES_PATH + ".json", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(issues)
+    });
+  } catch (e) { console.warn(e); }
   closeModal('issueModal');
   document.getElementById('issueName').value = '';
   document.getElementById('issueDesc').value = '';
