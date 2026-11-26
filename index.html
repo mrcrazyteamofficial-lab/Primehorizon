@@ -1,541 +1,759 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
-<title>MrCrazy Digital Hub</title>
-<link rel="icon" href="assets/Logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#07090f;
-  --card:rgba(16,20,32,.82);
-  --stroke:rgba(255,255,255,.10);
-  --text:#f4f6fb;
-  --muted:#9aa3b5;
-  --accent:#6ee7ff;
-  --accent2:#a78bfa;
-  --ok:#34d399;
-  --err:#f87171;
-  --gold:#fbbf24;
-}
-*{box-sizing:border-box;margin:0;padding:0;}
-html,body{height:100%;}
-body{
-  font-family:'Inter',system-ui,sans-serif;
-  background:var(--bg);
-  color:var(--text);
-  min-height:100vh;
-  overflow-x:hidden;
-  -webkit-tap-highlight-color:transparent;
-}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#8B4513">
+  <title>Hafiz Sweets Official - Code & Item List</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #8B4513;
+      --primary-dark: #5D2E0C;
+      --accent: #D4A017;
+      --bg: #FFF8F0;
+      --card: #FFFFFF;
+      --text: #2C1810;
+      --text-light: #6B4E3D;
+      --new-badge: #E91E63;
+      --shadow: 0 4px 15px rgba(139, 69, 19, 0.12);
+      --radius: 14px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(160deg, #FFF8F0 0%, #FFE8D0 50%, #FFF0E0 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white; padding: 16px 16px 20px;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .logo-area h1 { font-size: 1.3rem; font-weight: 700; }
+    .logo-area p { font-size: 0.72rem; opacity: 0.9; margin-top: 2px; }
+    .header-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      background: rgba(255,255,255,0.18); border: none; color: white;
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 1.1rem;
+    }
+    .icon-btn:active { transform: scale(0.92); background: rgba(255,255,255,0.3); }
+    .search-box { position: relative; }
+    .search-box input {
+      width: 100%; padding: 12px 16px 12px 44px; border: none; border-radius: 50px;
+      font-size: 0.95rem; background: white; color: var(--text);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1); outline: none;
+    }
+    .search-box input::placeholder { color: #999; }
+    .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--primary); }
+    .tabs-wrapper {
+      overflow-x: auto; padding: 12px 12px 8px; background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06); position: sticky; top: 118px; z-index: 90;
+    }
+    .tabs { display: flex; gap: 8px; min-width: max-content; }
+    .tab {
+      padding: 8px 16px; border-radius: 50px; border: 2px solid #E8D5C4;
+      background: white; color: var(--text-light); font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .tab.active {
+      background: var(--primary); color: white; border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(139, 69, 19, 0.3);
+    }
+    .new-banner {
+      display: none; background: linear-gradient(90deg, #E91E63, #F06292);
+      color: white; padding: 10px 16px; text-align: center;
+      font-size: 0.85rem; font-weight: 600;
+    }
+    .new-banner.show { display: block; }
+    .container { padding: 12px; max-width: 900px; margin: 0 auto; }
+    .category-section { margin-bottom: 24px; }
+    .category-title {
+      font-size: 1.1rem; font-weight: 700; color: var(--primary);
+      margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+    }
+    .category-title::before { content: ''; width: 6px; height: 22px; background: var(--accent); border-radius: 3px; }
+    .items-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 600px) { .items-grid { grid-template-columns: 1fr 1fr; } }
+    .item-card {
+      background: var(--card); border-radius: var(--radius); padding: 14px 16px;
+      box-shadow: var(--shadow); display: flex; justify-content: space-between;
+      align-items: center; cursor: pointer; border: 2px solid transparent;
+      position: relative; overflow: hidden;
+    }
+    .item-card:active { transform: scale(0.98); border-color: var(--accent); }
+    .item-card.new-item {
+      border-color: var(--new-badge);
+      background: linear-gradient(135deg, #FFF5F8, #FFFFFF);
+    }
+    .item-card.new-item::after {
+      content: 'NEW'; position: absolute; top: 8px; right: -22px;
+      background: var(--new-badge); color: white; font-size: 0.6rem;
+      font-weight: 700; padding: 2px 28px; transform: rotate(45deg);
+    }
+    .item-info { flex: 1; min-width: 0; }
+    .item-name { font-weight: 600; font-size: 0.92rem; margin-bottom: 3px; }
+    .item-urdu {
+      font-family: 'Noto Nastaliq Urdu', serif; font-size: 0.95rem;
+      color: var(--text-light); direction: rtl; line-height: 1.6;
+    }
+    .item-code {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white; font-weight: 700; font-size: 1rem; padding: 8px 14px;
+      border-radius: 10px; min-width: 70px; text-align: center;
+    }
+    .item-code.empty { background: #BDBDBD; font-size: 0.75rem; }
+    .no-results { text-align: center; padding: 40px 20px; color: var(--text-light); display: none; }
+    .no-results.show { display: block; }
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: white;
+      display: flex; justify-content: space-around; padding: 10px 0;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.1); z-index: 100;
+    }
+    .bottom-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      background: none; border: none; color: var(--text-light);
+      font-size: 0.7rem; font-weight: 500; cursor: pointer; padding: 4px 12px;
+    }
+    .bottom-btn span { font-size: 1.3rem; }
+    .bottom-btn:active { background: #F5EDE6; color: var(--primary); }
+    .dev-note { text-align: center; padding: 20px; font-size: 0.8rem; color: var(--text-light); }
+    .dev-note strong { color: var(--primary); }
+    .toast {
+      position: fixed; bottom: 90px; left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--primary-dark); color: white; padding: 12px 24px;
+      border-radius: 50px; font-size: 0.9rem; font-weight: 500; z-index: 200;
+      opacity: 0; transition: all 0.3s; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      z-index: 300; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: white; border-radius: 20px; width: 100%; max-width: 400px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .modal-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white; padding: 18px 20px; border-radius: 20px 20px 0 0;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-header h2 { font-size: 1.15rem; }
+    .modal-close {
+      background: rgba(255,255,255,0.2); border: none; color: white;
+      width: 34px; height: 34px; border-radius: 50%; font-size: 1.2rem; cursor: pointer;
+    }
+    .modal-body { padding: 20px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-light); margin-bottom: 6px; }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 11px 14px; border: 2px solid #E8D5C4;
+      border-radius: 10px; font-size: 0.95rem; font-family: inherit; outline: none;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--primary); }
+    .btn {
+      padding: 12px 24px; border: none; border-radius: 10px;
+      font-size: 0.95rem; font-weight: 600; cursor: pointer; font-family: inherit; width: 100%;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; }
+    .btn-whatsapp { background: #25D366; color: white; margin-top: 8px; }
+    .btn-secondary { background: #E8D5C4; color: var(--text); margin-top: 8px; }
 
-/* Background video */
-.bg-video{
-  position:fixed;inset:0;width:100%;height:100%;
-  object-fit:cover;z-index:0;
-  pointer-events:none;
-  filter:brightness(.38) saturate(1.1);
-}
-.bg-overlay{
-  position:fixed;inset:0;z-index:1;
-  background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(110,231,255,.18), transparent 55%),
-    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(167,139,250,.14), transparent 50%),
-    linear-gradient(180deg, rgba(7,9,15,.55) 0%, rgba(7,9,15,.82) 100%);
-  pointer-events:none;
-}
+    /* ========== PRINT STYLES - Landscape A4, Max 2 Pages ========== */
+    .print-only { display: none; }
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 5mm 4mm;
+      }
+      body {
+        background: white !important;
+        padding: 0 !important;
+        font-size: 6.5pt;
+        color: #000;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .header, .tabs-wrapper, .bottom-bar, .new-banner, .no-results,
+      .dev-note, .toast, .modal-overlay, .search-box { display: none !important; }
+      .print-only { display: block !important; }
+      .container { padding: 0 !important; max-width: 100% !important; }
 
-/* Loading screen */
-#loader{
-  position:fixed;inset:0;z-index:100;
-  background:#07090f;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  transition:opacity .55s ease, visibility .55s ease;
-}
-#loader.hide{opacity:0;visibility:hidden;pointer-events:none;}
-.loader-ring{
-  width:72px;height:72px;border-radius:50%;
-  border:3px solid rgba(255,255,255,.08);
-  border-top-color:var(--accent);
-  border-right-color:var(--accent2);
-  animation:spin 0.9s linear infinite;
-  margin-bottom:18px;
-}
-@keyframes spin{to{transform:rotate(360deg);}}
-.loader-text{
-  font-family:'Space Grotesk',sans-serif;
-  font-size:13px;font-weight:600;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--muted);
-}
-.loader-bar{
-  width:120px;height:3px;background:rgba(255,255,255,.08);
-  border-radius:99px;margin-top:14px;overflow:hidden;
-}
-.loader-bar > i{
-  display:block;height:100%;width:0%;
-  background:linear-gradient(90deg,var(--accent),var(--accent2));
-  border-radius:99px;
-  animation:loadBar 1.6s ease-in-out forwards;
-}
-@keyframes loadBar{0%{width:0%}100%{width:100%}}
+      .category-section {
+        margin-bottom: 2px !important;
+        page-break-inside: avoid;
+      }
+      .category-title {
+        font-size: 7.5pt !important;
+        font-weight: 700 !important;
+        margin-bottom: 1px !important;
+        border-bottom: 1px solid #8B4513;
+        padding-bottom: 0;
+        color: #8B4513 !important;
+        display: block !important;
+      }
+      .category-title::before { display: none !important; }
+      .category-title span { font-size: 6.5pt !important; color: #666 !important; }
 
-/* Main */
-.wrap{
-  position:relative;z-index:2;
-  min-height:100vh;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:28px 18px 36px;
-  opacity:0;transform:translateY(12px);
-  transition:opacity .6s ease .15s, transform .6s ease .15s;
-}
-.wrap.show{opacity:1;transform:translateY(0);}
+      .items-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr 1fr 1fr !important;
+        gap: 1px !important;
+      }
+      .item-card {
+        box-shadow: none !important;
+        border: 0.4px solid #bbb !important;
+        border-radius: 1px !important;
+        padding: 1px 3px !important;
+        page-break-inside: avoid;
+        background: white !important;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        min-height: 0 !important;
+      }
+      .item-card.new-item { border-color: #bbb !important; background: white !important; }
+      .item-card.new-item::after { display: none !important; }
 
-.panel{
-  width:100%;max-width:380px;
-  background:var(--card);
-  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  border:1px solid var(--stroke);
-  border-radius:24px;
-  padding:32px 24px 22px;
-  box-shadow:0 24px 60px rgba(0,0,0,.45);
-  text-align:center;
-}
+      .item-info { flex: 1; min-width: 0; overflow: hidden; }
+      .item-name {
+        font-size: 6pt !important;
+        font-weight: 600 !important;
+        margin-bottom: 0 !important;
+        line-height: 1.1 !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .item-urdu {
+        font-size: 6pt !important;
+        line-height: 1.1 !important;
+        color: #333 !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .item-code {
+        font-size: 6.5pt !important;
+        padding: 0 3px !important;
+        min-width: 26px !important;
+        border-radius: 1px !important;
+        background: #8B4513 !important;
+        color: white !important;
+        font-weight: 700 !important;
+        flex-shrink: 0;
+        text-align: center;
+      }
+      .item-code.empty { background: #999 !important; font-size: 5.5pt !important; }
 
-/* Logo circle */
-.logo-wrap{
-  width:108px;height:108px;margin:0 auto 18px;
-  border-radius:50%;
-  padding:3px;
-  background:linear-gradient(135deg, var(--accent), var(--accent2), var(--gold));
-  box-shadow:0 0 0 6px rgba(110,231,255,.08), 0 12px 32px rgba(0,0,0,.35);
-  animation:pulseRing 3s ease-in-out infinite;
-}
-@keyframes pulseRing{
-  0%,100%{box-shadow:0 0 0 6px rgba(110,231,255,.08), 0 12px 32px rgba(0,0,0,.35);}
-  50%{box-shadow:0 0 0 10px rgba(167,139,250,.12), 0 12px 36px rgba(0,0,0,.4);}
-}
-.logo-inner{
-  width:100%;height:100%;border-radius:50%;
-  background:#0c101a;overflow:hidden;
-  display:flex;align-items:center;justify-content:center;
-}
-.logo-inner img{
-  width:100%;height:100%;object-fit:cover;display:block;
-}
-.logo-fallback{
-  font-family:'Space Grotesk',sans-serif;
-  font-weight:700;font-size:28px;color:var(--accent);
-}
-
-.brand{
-  font-family:'Space Grotesk',sans-serif;
-  font-size:22px;font-weight:700;letter-spacing:-.02em;
-  margin:0 0 4px;line-height:1.25;
-}
-.tag{
-  font-size:12px;font-weight:600;color:var(--muted);
-  letter-spacing:.08em;text-transform:uppercase;margin-bottom:22px;
-}
-
-/* Buttons */
-.btn{
-  width:100%;border:none;border-radius:14px;padding:15px 16px;
-  font-size:14.5px;font-weight:700;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;gap:10px;
-  transition:transform .15s ease, opacity .2s, box-shadow .2s;
-  font-family:'Inter',sans-serif;
-}
-.btn:active{transform:scale(.98);}
-.btn:disabled{opacity:.6;pointer-events:none;}
-.btn-primary{
-  background:linear-gradient(135deg, #22d3ee 0%, #818cf8 55%, #a78bfa 100%);
-  color:#06080f;
-  box-shadow:0 10px 28px -8px rgba(110,231,255,.45);
-  margin-bottom:10px;
-}
-.btn-ghost{
-  background:rgba(255,255,255,.04);
-  border:1px solid var(--stroke);
-  color:var(--text);
-}
-.btn-ghost:active{background:rgba(255,255,255,.08);}
-
-.size-hint{
-  font-size:12px;color:var(--muted);margin:8px 0 4px;min-height:16px;
-}
-.size-hint.ready{color:var(--ok);font-weight:600;}
-.size-hint.error{color:var(--err);font-weight:600;}
-
-/* Progress */
-.progress-wrap{display:none;margin:14px 0 6px;text-align:left;}
-.progress-wrap.active{display:block;}
-.progress-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
-.pct{font-family:'IBM Plex Mono',monospace;font-size:26px;font-weight:600;color:var(--text);line-height:1;}
-.pct small{font-size:13px;color:var(--muted);font-weight:500;}
-.speed{font-size:11.5px;font-weight:600;color:var(--accent);font-family:'IBM Plex Mono',monospace;}
-.bar-bg{width:100%;height:10px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden;}
-.bar-fill{
-  height:100%;width:0%;border-radius:99px;
-  background:linear-gradient(90deg, var(--accent), var(--accent2));
-  transition:width .12s ease-out;position:relative;
-}
-.bar-fill::after{
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
-  animation:shimmer 1.1s infinite;
-}
-@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
-.mb-row{
-  display:flex;justify-content:space-between;margin-top:7px;
-  font-size:11.5px;color:var(--muted);font-family:'IBM Plex Mono',monospace;
-}
-.status-line{margin-top:9px;font-size:12px;font-weight:600;text-align:center;min-height:16px;color:var(--muted);}
-.status-line.error{color:var(--err);}
-.status-line.done{color:var(--ok);}
-
-.divider{height:1px;background:var(--stroke);margin:18px 0 14px;}
-.dev{
-  font-size:11px;color:var(--muted);letter-spacing:.04em;
-  line-height:1.5;
-}
-.dev strong{color:var(--text);font-weight:700;}
-
-.toast{
-  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(12px);
-  background:rgba(12,16,26,.95);color:#fff;padding:11px 16px;border-radius:999px;
-  font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:all .3s;
-  z-index:50;border:1px solid var(--stroke);max-width:88%;text-align:center;
-  box-shadow:0 10px 28px rgba(0,0,0,.4);
-}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
-.toast.error{border-color:rgba(248,113,113,.45);}
-
-/* Mute tip for audio (browsers block autoplay sound) */
-.audio-tip{
-  position:fixed;top:14px;right:14px;z-index:20;
-  background:rgba(12,16,26,.85);border:1px solid var(--stroke);
-  color:var(--muted);font-size:11px;font-weight:600;
-  padding:7px 12px;border-radius:999px;cursor:pointer;
-  backdrop-filter:blur(8px);display:none;
-}
-.audio-tip.show{display:block;}
-</style>
+      .print-header {
+        text-align: center;
+        margin-bottom: 2px;
+        border-bottom: 1.5px solid #8B4513;
+        padding-bottom: 1px;
+      }
+      .print-header h1 {
+        font-size: 11pt;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: #8B4513;
+        margin: 0;
+      }
+      .print-header p {
+        font-size: 7pt;
+        margin: 0;
+        color: #555;
+      }
+      .print-footer {
+        text-align: center;
+        margin-top: 2px;
+        border-top: 1.5px solid #8B4513;
+        padding-top: 1px;
+        font-size: 7pt;
+        font-weight: 700;
+        color: #8B4513;
+      }
+    }
+  </style>
 </head>
 <body>
-
-<!-- Loader -->
-<div id="loader">
-  <div class="loader-ring"></div>
-  <div class="loader-text">MrCrazy Digital Hub</div>
-  <div class="loader-bar"><i></i></div>
-</div>
-
-<!-- Background video (no controls, no click) -->
-<video class="bg-video" id="bgVideo" autoplay muted loop playsinline preload="auto">
-  <source src="assets/Hub.mp4" type="video/mp4">
-</video>
-<div class="bg-overlay"></div>
-
-<!-- Audio -->
-<audio id="bgAudio" loop preload="auto">
-  <source src="assets/Hub.mp3" type="audio/mpeg">
-</audio>
-<button class="audio-tip" id="audioTip" type="button">🔊 Tap for sound</button>
-
-<div class="wrap" id="mainWrap">
-  <div class="panel">
-    <div class="logo-wrap">
-      <div class="logo-inner">
-        <img id="logoImg" src="assets/Logo.png" alt="Logo" onerror="this.style.display='none';document.getElementById('logoFb').style.display='flex'">
-        <div class="logo-fallback" id="logoFb" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">MC</div>
+  <div class="header">
+    <div class="header-top">
+      <div class="logo-area">
+        <h1>🍪 Hafiz Sweets Official</h1>
+        <p>Lal Khooh • Code & Item List</p>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="openShare()" title="Share">📤</button>
+        <button class="icon-btn" onclick="window.print()" title="Print">🖨️</button>
       </div>
     </div>
-
-    <h1 class="brand">MrCrazy Digital Hub</h1>
-    <p class="tag">Official Android App</p>
-
-    <button class="btn btn-primary" id="downloadBtn" onclick="startDownload()">
-      <span>⬇️</span>
-      <span id="btnText">Download Android App</span>
-    </button>
-    <div class="size-hint" id="sizeHint">Checking file…</div>
-
-    <div class="progress-wrap" id="progressWrap">
-      <div class="progress-top">
-        <div class="pct"><span id="pctNum">0</span><small>%</small></div>
-        <div class="speed" id="speedText">0 KB/s</div>
-      </div>
-      <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
-      <div class="mb-row">
-        <span id="loadedText">0 MB</span>
-        <span id="totalText">— MB</span>
-      </div>
-      <div class="status-line" id="statusLine">Preparing download…</div>
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search English / اردو / Code..." autocomplete="off">
     </div>
-
-    <button class="btn btn-ghost" id="webBtn" onclick="window.open('https://mrcrazydev.netlify.app/','_blank','noopener')">
-      <span>🌐</span>
-      <span>Visit Website</span>
-    </button>
-
-    <div class="divider"></div>
-    <p class="dev">Developer <strong>MUHAMMAD NAEEM</strong></p>
   </div>
-</div>
 
-<div class="toast" id="toast"></div>
+  <div class="new-banner" id="newBanner">✨ New items added! Look for the pink NEW badge</div>
+
+  <div class="tabs-wrapper">
+    <div class="tabs" id="tabs"></div>
+  </div>
+
+  <!-- Print Header (only visible when printing) -->
+  <div class="print-only print-header">
+    <h1>HAFIZ SWEETS LAL KHOOH</h1>
+    <p>Official Code & Item List</p>
+  </div>
+
+  <div class="container">
+    <div id="categoriesContainer"></div>
+    <div class="no-results" id="noResults">
+      <div style="font-size:3rem;margin-bottom:10px;">🔍</div>
+      <p>No items found</p>
+    </div>
+  </div>
+
+  <!-- Print Footer -->
+  <div class="print-only print-footer">
+    DEVELOPED BY MUHAMMAD NAEEM
+  </div>
+
+  <div class="dev-note">
+    Developed with ❤️ by <strong>Muhammad Naeem</strong><br>
+    Hafiz Sweets Official Code & Item List
+  </div>
+
+  <div class="bottom-bar">
+    <button class="bottom-btn" onclick="showAll()"><span>📋</span>All</button>
+    <button class="bottom-btn" onclick="openIssue()"><span>🐞</span>Report</button>
+    <button class="bottom-btn" onclick="openShare()"><span>📤</span>Share</button>
+    <button class="bottom-btn" onclick="window.print()"><span>🖨️</span>Print</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Share Modal -->
+  <div class="modal-overlay" id="shareModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>📤 Share via WhatsApp</h2>
+        <button class="modal-close" onclick="closeModal('shareModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>WhatsApp Number (with country code)</label>
+          <input type="tel" id="waNumber" placeholder="e.g. 923001234567" value="">
+        </div>
+        <p style="font-size:0.8rem;color:#888;margin-bottom:12px;">
+          Number khali chhorein to apna WhatsApp khulega jahan aap koi bhi number choose kar sakte hain.
+        </p>
+        <button class="btn btn-whatsapp" onclick="shareWhatsApp()">📱 WhatsApp pe Share karein</button>
+        <button class="btn btn-secondary" onclick="copyShareText()">📋 Message Copy karein</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Issue Report Modal -->
+  <div class="modal-overlay" id="issueModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>🐞 Report Issue</h2>
+        <button class="modal-close" onclick="closeModal('issueModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Your Name (optional)</label>
+          <input type="text" id="issueName" placeholder="Your name">
+        </div>
+        <div class="form-group">
+          <label>Issue Description</label>
+          <textarea id="issueDesc" rows="4" placeholder="Describe the problem..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="submitIssue()">Submit Report</button>
+      </div>
+    </div>
+  </div>
 
 <script>
-const APK_PATHS = [
-  "assets/MrCrazy Digital Hub.apk",
-  "assets/MrCrazy%20Digital%20Hub.apk",
-  "assets/MrCrazyDigitalHub.apk",
-  "assets/MrCrazy_Digital_Hub.apk",
-  "MrCrazy Digital Hub.apk",
-  "MrCrazyDigitalHub.apk"
-];
+const DEFAULT_DATA = {
+  "BISCUITS": [
+    {"name":"2 IN 1 BISCUITS","urdu":"ٹو ان ون بسکٹ","code":"6009"},
+    {"name":"ALMOND BISCUIT","urdu":"بادام بسکٹ","code":"6006"},
+    {"name":"BESAN KHATAI (1011)","urdu":"بیسن کھٹائی","code":"6010"},
+    {"name":"Biscuit Coconut Biscuit","urdu":"ناریل بسکٹ","code":"473"},
+    {"name":"CAKE RUSK","urdu":"کیک رسک","code":"5003"},
+    {"name":"CAKE RUSK 250GM","urdu":"کیک رسک 250 گرام","code":""},
+    {"name":"CHANA BISCUIT","urdu":"چنا بسکٹ","code":"6003"},
+    {"name":"CHIP GOOL BISCUIT","urdu":"چپ گول بسکٹ","code":"6007"},
+    {"name":"CHOCOLATE BISCUIT","urdu":"چاکلیٹ بسکٹ","code":"6008"},
+    {"name":"GOOL BAQAR KHANI","urdu":"گول باقرخانی","code":"6011"},
+    {"name":"JAM BISCUIT","urdu":"جیم بسکٹ","code":"6002"},
+    {"name":"MACRONI BISCUIT","urdu":"میکرونی بسکٹ","code":"6005"},
+    {"name":"METHI BAQAR KHANI","urdu":"میٹھی باقرخانی","code":"6012"},
+    {"name":"Mix Biscuit","urdu":"مکس بسکٹ","code":"270"},
+    {"name":"NAN BISCUIT (1004)","urdu":"نان بسکٹ","code":"6004"},
+    {"name":"NUT KHATAI (SPEICAL)","urdu":"نٹ کھٹائی","code":"6013"},
+    {"name":"SADA KHATAI (1010)","urdu":"سادہ کھٹائی","code":"6010"},
+    {"name":"WAFFAR STICK","urdu":"ویفر سٹک","code":"6011"},
+    {"name":"ZERA BISCUIT (1000)","urdu":"زیرہ بسکٹ","code":"6001"}
+  ],
+  "BREAD": [
+    {"name":"Plain Bread - Small","urdu":"پلین بریڈ چھوٹا","code":"477"},
+    {"name":"Plain Bread - Large","urdu":"پلین بریڈ بڑا","code":"296"},
+    {"name":"Milky Bread - Small","urdu":"ملکی بریڈ چھوٹا","code":"476"},
+    {"name":"Milky Bread - Large","urdu":"ملکی بریڈ بڑا","code":"260"},
+    {"name":"Bran Bread - Medium","urdu":"بران بریڈ میڈیم","code":"411"},
+    {"name":"Coconut Bread","urdu":"ناریل بریڈ","code":"1137"},
+    {"name":"FRUIT BUN","urdu":"فروٹ بن","code":"185"},
+    {"name":"Sheermal","urdu":"شیرمال","code":"334"},
+    {"name":"Bran Rusk 200 gms","urdu":"بران رسک 200 گرام","code":"43"},
+    {"name":"BURGER RUSK 200","urdu":"برگر رسک 200","code":"345"},
+    {"name":"CANDY RUSK","urdu":"کینڈی رسک","code":"346"},
+    {"name":"Goal Rusk","urdu":"گول رسک","code":"200"},
+    {"name":"Makhan Rusk","urdu":"مکھن رسک","code":"478"},
+    {"name":"Slice Rusk","urdu":"سلائس رسک","code":"344"}
+  ],
+  "SWEETS": [
+    /* Jaman first */
+    {"name":"JAMBO JAMAN","urdu":"جمبو جامن","code":"5014"},
+    {"name":"Lamby Jaman (011)","urdu":"لمبی جامن","code":"5013"},
+    {"name":"Malai Jaman (012)","urdu":"ملائی جامن","code":"5015"},
+    {"name":"Goli Jaman (013)","urdu":"گولی جامن","code":"5016"},
+    {"name":"Tosha Jaman (014)","urdu":"توشہ جامن","code":"5018"},
+    {"name":"GOOL JAMAN (017)","urdu":"گول جامن","code":"5011"},
+    {"name":"CUTLUS JAMAN","urdu":"کٹلس جامن","code":"5017"},
+    /* Cham Cham next */
+    {"name":"SAIB CHAMCHAM","urdu":"سیب چم چم","code":"5024"},
+    {"name":"NASHPATI CHAM","urdu":"ناشپاتی چم چم","code":"5023"},
+    {"name":"BANAGLI CHAM","urdu":"بنگالی چم چم","code":"5025"},
+    {"name":"MALAI CHAM CHAM","urdu":"ملائی چم چم","code":"5020"},
+    {"name":"COCONUT CHAM","urdu":"ناریل چم چم","code":"5021"},
+    {"name":"GOOL CHAM CHAM","urdu":"گول چم چم","code":"5012"},
+    {"name":"LAMBY CHAM CHAM","urdu":"لمبی چم چم","code":"5019"},
+    {"name":"GOLI CHAMCHAM","urdu":"گولی چم چم","code":"5022"},
+    /* Barfi */
+    {"name":"Special Badam Barfi","urdu":"اسپیشل بادام برفی","code":"470"},
+    {"name":"Fruit Barfi (006)","urdu":"فروٹ برفی","code":"5007"},
+    {"name":"Chocolate Barfi (007)","urdu":"چاکلیٹ برفی","code":"5008"},
+    {"name":"Barfi Pery (009)","urdu":"برفی پیڑی","code":"5010"},
+    {"name":"GAJAR BARFI (017)","urdu":"گاجر برفی","code":"5006"},
+    {"name":"ROOL BARFI","urdu":"رول برفی","code":"5009"},
+    /* Patisa */
+    {"name":"Milky Patisa (001)","urdu":"ملکی پتیسہ","code":"5002"},
+    {"name":"Yellow Patisa (002)","urdu":"یلو پتیسہ","code":"5003"},
+    {"name":"Coconut Patisa (003)","urdu":"ناریل پتیسہ","code":"5004"},
+    {"name":"Tikki Patisa (004)","urdu":"ٹکی پتیسہ","code":"5005"},
+    {"name":"CUP PATISA","urdu":"کپ پتیسہ","code":"5001"},
+    /* Others */
+    {"name":"BALO SHAHI","urdu":"بالو شاہی","code":"5027"},
+    {"name":"Daal Pinni","urdu":"دال پنی","code":"5030"},
+    {"name":"DHODHA HALWA","urdu":"دھوڈا حلوہ","code":"131"},
+    {"name":"Gajar Halwa","urdu":"گاجر حلوہ","code":"132"},
+    {"name":"MALAI KARI (016)","urdu":"ملائی کری","code":"5024"},
+    {"name":"MOTI CHOR LADU","urdu":"موتی چور لڈو","code":"5028"},
+    {"name":"Rusmali (Small)","urdu":"رسمالائی چھوٹی","code":"1032"},
+    {"name":"SADA MEESO","urdu":"سادہ میسو","code":"5026"},
+    {"name":"SOHAN HALWA (019)","urdu":"سوہن حلوہ","code":"5027"}
+  ],
+  "FAST FOOD": [
+    {"name":"Fry Sandwich","urdu":"فرائی سینڈوچ","code":"191"},
+    {"name":"GRILL TIKKA Sandwich","urdu":"گرل تکہ سینڈوچ","code":"372"},
+    {"name":"Sandwich Chicken","urdu":"سینڈوچ چکن","code":"86"},
+    {"name":"Sandwich Club","urdu":"سینڈوچ کلب","code":"101"},
+    {"name":"Sandwich Tikka","urdu":"سینڈوچ تکہ","code":"371"},
+    {"name":"Pizza Mini","urdu":"پیزا منی","code":"263"},
+    {"name":"Pizza Slice","urdu":"پیزا سلائس","code":"264"},
+    {"name":"Arabian Pizza Slice","urdu":"عربین پیزا سلائس","code":"265"},
+    {"name":"Pizza Chicken LARGE","urdu":"پیزا چکن","code":"81"},
+    {"name":"Pizza Chicken (Small)","urdu":"پیزا چکن چھوٹا","code":"83"},
+    {"name":"Pizza Pastry Chicken","urdu":"پیزا پیسٹری چکن","code":"1196"},
+    {"name":"Pizza Tikka (Large)","urdu":"پیزا تکہ بڑا","code":"369"},
+    {"name":"Pizza Tikka (Medium)","urdu":"پیزا تکہ درمیانہ","code":"370"},
+    {"name":"TIKKA PIZZA MINI","urdu":"تکہ پیزا منی","code":"0"},
+    {"name":"MULTI SLICE PIZZA","urdu":"ملٹی سلائس پیزا","code":"267"},
+    {"name":"POCKET PIZZA SLICE","urdu":"پاکٹ پیزا سلائس","code":"266"},
+    {"name":"TIKKA BURGER","urdu":"تکہ برگر","code":"367"},
+    {"name":"Till Samosa Medium","urdu":"تل سموسہ میڈیم","code":"1083"},
+    {"name":"Cheese Roll","urdu":"چیز رول","code":"495"},
+    {"name":"Roll Spring","urdu":"رول سپرنگ","code":"496"},
+    {"name":"U ROLL","urdu":"یو رول","code":"497"},
+    {"name":"BREAD ROLL","urdu":"بریڈ رول","code":"498"},
+    {"name":"CUTLUS FRY","urdu":"کٹلس فرائی","code":"190"},
+    {"name":"TIKKA CUTLUS","urdu":"تکہ کٹلس","code":"1015"},
+    {"name":"CHEESE PASTRY 3PCS","urdu":"چیز پیسٹری","code":"1016"},
+    {"name":"DONUT PASTRY","urdu":"ڈونٹ پیسٹری","code":"1033"},
+    {"name":"Patties Chicken","urdu":"پیٹیز چکن","code":"79"},
+    {"name":"Chicken Croissant 6PCS","urdu":"چکن کروسینٹ","code":"1014"},
+    {"name":"Chicken Samoli","urdu":"چکن سمولی","code":"822"},
+    {"name":"CHICKEN PIZZA MIDIUM","urdu":"چکن پیزا میڈیم","code":"82"},
+    {"name":"Chicken Bread Large","urdu":"چکن بریڈ بڑا","code":"76"},
+    {"name":"Chicken Bread Small","urdu":"چکن بریڈ چھوٹا","code":"75"},
+    {"name":"FOCACCIA BREAD","urdu":"فوکاشیا بریڈ","code":"1013"},
+    {"name":"MILK BOTTLE 300 ML","urdu":"ملک بوتل 300ML","code":"1032"}
+  ],
+  "CAKES / FRESH CREAM": [
+    {"name":"2 IN ONE FC CAKE 1P","urdu":"ٹو ان ون ایف سی 1P","code":"155"},
+    {"name":"BLACK FOREST FC 1P","urdu":"بلیک فارسٹ 1P","code":"157"},
+    {"name":"MIX FRUIT FC CAKE 1P","urdu":"مکس فروٹ ایف سی","code":"159"},
+    {"name":"PINEAPPLE FC CAKE 1P","urdu":"پائن ایپل ایف سی","code":"160"},
+    {"name":"WAFFAR FC CAKE 1P","urdu":"ویفر ایف سی 1P","code":"164"},
+    {"name":"FC Cakes 1 LBS","urdu":"ایف سی کیکس 1 پاؤنڈ","code":"154"},
+    {"name":"2 IN ONE FC CAKE 2P","urdu":"ٹو ان ون ایف سی 2P","code":"156"},
+    {"name":"BLACK FOREST FC 2P","urdu":"بلیک فارسٹ 2P","code":"158"},
+    {"name":"MIX FRUIT FC CAKE 2P","urdu":"مکس فروٹ ایف سی 2P","code":"153"},
+    {"name":"PINEAPPLE FC CAKE 2P","urdu":"پائن ایپل ایف سی 2P","code":"161"},
+    {"name":"WAFFAR FC CAKE 2P","urdu":"ویفر ایف سی 2P","code":"165"},
+    {"name":"FC Cakes 2LBS","urdu":"ایف سی کیکس 2 پاؤنڈ","code":"153"},
+    {"name":"FC CAKE HALF","urdu":"ایف سی کیک ہاف","code":"155"},
+    {"name":"THREE MILKY HALF","urdu":"تھری ملکی ہاف","code":"6162"},
+    {"name":"THREE MILKY CAKE","urdu":"تھری ملکی کیک","code":""},
+    {"name":"THREE MILKY CAKE 1","urdu":"تھری ملکی کیک 1","code":""},
+    {"name":"BUTTER CREAM","urdu":"بٹر کریم","code":""},
+    {"name":"CHOCOLATE FUDGE","urdu":"چاکلیٹ کیک","code":""},
+    {"name":"CHICKEN CAKE","urdu":"چکن کیک","code":""},
+    {"name":"CHICKEN CAKE L","urdu":"چکن کیک بڑا","code":""},
+    {"name":"Fruit Cake (Large)","urdu":"فروٹ کیک بڑا","code":"186"},
+    {"name":"Fruit Cake (Small)","urdu":"فروٹ کیک چھوٹا","code":"187"},
+    {"name":"MARS CHOCOLATE","urdu":"مارس چاکلیٹ","code":""},
+    {"name":"chocolate cake","urdu":"چاکلیٹ کیک","code":""},
+    {"name":"SPECIAL ORDER","urdu":"اسپیشل آرڈر","code":"352"},
+    {"name":"Fc Pastry","urdu":"ایف سی پیسٹری","code":"179"},
+    {"name":"BROWINE PASTRY","urdu":"براؤنی پیسٹری","code":"180"},
+    {"name":"PASTRY BLACK","urdu":"پیسٹری بلیک","code":"1799"},
+    {"name":"PASTRY PINEAPPLE","urdu":"پیسٹری پائن ایپل","code":"1780"},
+    {"name":"Trafil Cup","urdu":"ٹرافل کپ","code":"730"},
+    {"name":"TRAFIL CUP CHOCO","urdu":"ٹرافل کپ چوکو","code":"1780"},
+    {"name":"TRAFIL CUP PINEAPPLE","urdu":"ٹرافل کپ","code":"1781"}
+  ],
+  "DRY": [
+    {"name":"Dry Cakes 1LBS","urdu":"ڈرائی کیکس 1 پاؤنڈ","code":"137"},
+    {"name":"Dry Cakes 2LBS","urdu":"ڈرائی کیکس 2 پاؤنڈ","code":"138"},
+    {"name":"Dry Pastry","urdu":"ڈرائی پیسٹری","code":"147"},
+    {"name":"DRY SPECIAL ORDER","urdu":"ڈرائی اسپیشل آرڈر","code":"139"}
+  ],
+  "NIMKO": [
+    {"name":"Karachi Nimco (KG)","urdu":"کراچی نمکو کلو","code":"472"},
+    {"name":"KARACHI NIMKO","urdu":"کراچی نمکو","code":""},
+    {"name":"Karachi Nimko 100 gm","urdu":"کراچی نمکو 100 گرام","code":"1091"},
+    {"name":"Karachi Nimko 200 gm","urdu":"کراچی نمکو 200 گرام","code":"1088"},
+    {"name":"Mix Nimco (KG)","urdu":"مکس نمکو کلو","code":""},
+    {"name":"Mix NIMKO (KG'S)","urdu":"مکس نمکو کلو","code":""},
+    {"name":"Mix Nimko 100 gm","urdu":"مکس نمکو 100 گرام","code":"1090"},
+    {"name":"MIX NIMKO 1KG","urdu":"مکس نمکو 1 کلو","code":""},
+    {"name":"MIX NIMKO 200 GM","urdu":"مکس نمکو 200 گرام","code":"1087"},
+    {"name":"SPECIAL NIMKO 2KG","urdu":"اسپیشل نمکو 2 کلو","code":"472"},
+    {"name":"Daal Maash (KG)","urdu":"دال ماش کلو","code":""},
+    {"name":"Daal Mash 100 gm","urdu":"دال ماش 100 گرام","code":"1092"},
+    {"name":"DAAL MASH 1KG","urdu":"دال ماش 1 کلو","code":""},
+    {"name":"Daal Mash 200 gm","urdu":"دال ماش 200 گرام","code":"1089"},
+    {"name":"DAAL MASH NIMKO","urdu":"دال ماش نمکو","code":""}
+  ]
+};
 
-const $ = (id) => document.getElementById(id);
-let foundApk = null;
-let downloading = false;
+let data = {};
+let customItems = [];
+let currentCategory = 'ALL';
+let audioCtx = null;
 
-function showToast(msg, isError){
-  const t = $("toast");
+function init() {
+  loadCustom();
+  mergeData();
+  renderTabs();
+  renderCategories();
+  setupSearch();
+  checkBanner();
+}
+
+function loadCustom() {
+  try { customItems = JSON.parse(localStorage.getItem('hafiz_custom_items') || '[]'); }
+  catch(e) { customItems = []; }
+}
+
+function mergeData() {
+  data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  customItems.forEach(item => {
+    if (data[item.category]) {
+      data[item.category].unshift({ name: item.name, urdu: item.urdu, code: item.code, isNew: true });
+    }
+  });
+}
+
+function renderTabs() {
+  const cats = ['ALL', ...Object.keys(data)];
+  document.getElementById('tabs').innerHTML = cats.map(cat =>
+    `<button class="tab ${cat===currentCategory?'active':''}" onclick="selectCategory('${cat}')">${cat==='ALL'?'📋 All':cat}</button>`
+  ).join('');
+}
+
+function renderCategories() {
+  const query = document.getElementById('searchInput').value.trim().toLowerCase();
+  let html = '', total = 0;
+  Object.keys(data).forEach(cat => {
+    let items = data[cat];
+    if (query) {
+      items = items.filter(i =>
+        i.name.toLowerCase().includes(query) ||
+        i.urdu.includes(query) ||
+        (i.code && i.code.toLowerCase().includes(query))
+      );
+    }
+    if (currentCategory !== 'ALL' && currentCategory !== cat) items = [];
+    if (items.length > 0) {
+      total += items.length;
+      html += `<div class="category-section">
+        <div class="category-title">${cat} <span style="font-weight:400;font-size:0.85rem;color:#999;">(${items.length})</span></div>
+        <div class="items-grid">${items.map(i => renderCard(i)).join('')}</div>
+      </div>`;
+    }
+  });
+  document.getElementById('categoriesContainer').innerHTML = html;
+  document.getElementById('noResults').classList.toggle('show', total === 0);
+}
+
+function renderCard(item) {
+  return `<div class="item-card ${item.isNew?'new-item':''}" onclick="copyCode('${item.code||''}','${item.name.replace(/'/g,"\\'")}')">
+    <div class="item-info">
+      <div class="item-name">${item.name}</div>
+      <div class="item-urdu">${item.urdu||''}</div>
+    </div>
+    <div class="item-code ${item.code?'':'empty'}">${item.code||'N/A'}</div>
+  </div>`;
+}
+
+function selectCategory(cat) {
+  currentCategory = cat;
+  playClick();
+  renderTabs();
+  renderCategories();
+  document.getElementById('searchInput').value = '';
+}
+function showAll() { selectCategory('ALL'); }
+
+function setupSearch() {
+  let t;
+  document.getElementById('searchInput').addEventListener('input', () => {
+    clearTimeout(t);
+    t = setTimeout(() => { currentCategory='ALL'; renderTabs(); renderCategories(); }, 150);
+  });
+}
+
+function copyCode(code, name) {
+  playClick();
+  if (!code) { showToast('No code available'); return; }
+  navigator.clipboard.writeText(code).then(() => showToast(`Copied: ${code} — ${name}`))
+    .catch(() => showToast(`Code: ${code}`));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
   t.textContent = msg;
-  t.classList.toggle("error", !!isError);
-  t.classList.add("show");
-  clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => t.classList.remove("show"), 3200);
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-function formatBytes(bytes){
-  if(!bytes || bytes < 0) return "0 MB";
-  const mb = bytes / (1024 * 1024);
-  if(mb >= 100) return mb.toFixed(0) + " MB";
-  if(mb >= 10) return mb.toFixed(1) + " MB";
-  if(mb >= 1) return mb.toFixed(2) + " MB";
-  const kb = bytes / 1024;
-  return kb >= 1 ? kb.toFixed(0) + " KB" : bytes + " B";
+function playClick() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    o.frequency.value = 800; o.type = 'sine';
+    g.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+    o.start(audioCtx.currentTime); o.stop(audioCtx.currentTime + 0.1);
+  } catch(e) {}
 }
 
-function formatSpeed(bps){
-  if(!bps || bps < 0) return "0 KB/s";
-  const mb = bps / (1024 * 1024);
-  if(mb >= 1) return mb.toFixed(2) + " MB/s";
-  return (bps / 1024).toFixed(0) + " KB/s";
+function checkBanner() {
+  document.getElementById('newBanner').classList.toggle('show', customItems.length > 0);
 }
 
-/* Loader + media */
-window.addEventListener("load", () => {
-  setTimeout(() => {
-    $("loader").classList.add("hide");
-    $("mainWrap").classList.add("show");
-    tryStartMedia();
-  }, 1700);
+/* ========== SHARE ========== */
+function openShare() {
+  playClick();
+  document.getElementById('shareModal').classList.add('show');
+}
+
+function getShareMessage() {
+  return `🍪 *Hafiz Sweets Official*
+*Code & Item List*
+
+حافظ سوِیٹس لال کھوہ
+آفیشل کوڈ اینڈ آئٹم لسٹ
+
+Professional company code list for easy ordering.
+
+📱 Developed by *Muhammad Naeem*
+
+${location.href}`;
+}
+
+function shareWhatsApp() {
+  const num = document.getElementById('waNumber').value.trim().replace(/[^0-9]/g, '');
+  const msg = encodeURIComponent(getShareMessage());
+  let url;
+  if (num) {
+    url = `https://wa.me/${num}?text=${msg}`;
+  } else {
+    url = `https://wa.me/?text=${msg}`;
+  }
+  window.open(url, '_blank');
+  closeModal('shareModal');
+  showToast('WhatsApp opening...');
+}
+
+function copyShareText() {
+  navigator.clipboard.writeText(getShareMessage()).then(() => {
+    showToast('Message copied!');
+    closeModal('shareModal');
+  });
+}
+
+/* ========== ISSUE ========== */
+function openIssue() {
+  playClick();
+  document.getElementById('issueModal').classList.add('show');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+function submitIssue() {
+  const name = document.getElementById('issueName').value.trim() || 'Anonymous';
+  const desc = document.getElementById('issueDesc').value.trim();
+  if (!desc) { showToast('Please describe the issue'); return; }
+  let issues = [];
+  try { issues = JSON.parse(localStorage.getItem('hafiz_issues')||'[]'); } catch(e) {}
+  issues.push({ name, desc, time: new Date().toISOString() });
+  localStorage.setItem('hafiz_issues', JSON.stringify(issues));
+  closeModal('issueModal');
+  document.getElementById('issueName').value = '';
+  document.getElementById('issueDesc').value = '';
+  showToast('Report submitted! Thank you 🙏');
+  playClick();
+}
+
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('show'); });
 });
 
-function tryStartMedia(){
-  const vid = $("bgVideo");
-  const aud = $("bgAudio");
-  vid.play().catch(()=>{});
-  // Audio often blocked until gesture
-  aud.volume = 0.55;
-  const p = aud.play();
-  if(p !== undefined){
-    p.then(() => {
-      $("audioTip").classList.remove("show");
-    }).catch(() => {
-      $("audioTip").classList.add("show");
-    });
+window.addEventListener('storage', (e) => {
+  if (e.key === 'hafiz_custom_items') {
+    loadCustom();
+    mergeData();
+    renderCategories();
+    checkBanner();
   }
-}
-
-$("audioTip").addEventListener("click", () => {
-  const aud = $("bgAudio");
-  aud.play().then(() => {
-    $("audioTip").classList.remove("show");
-  }).catch(()=>{});
 });
 
-// Also unlock audio on first tap anywhere
-document.body.addEventListener("click", function once(){
-  const aud = $("bgAudio");
-  if(aud.paused){
-    aud.play().then(() => $("audioTip").classList.remove("show")).catch(()=>{});
-  }
-  document.body.removeEventListener("click", once);
-}, { passive: true });
-
-async function detectApk(){
-  const hint = $("sizeHint");
-  const btn = $("downloadBtn");
-  btn.disabled = true;
-  hint.textContent = "Checking file…";
-  hint.className = "size-hint";
-
-  for(const path of APK_PATHS){
-    try{
-      const res = await fetch(path, { method: "HEAD", cache: "no-store" });
-      if(res.ok){
-        const len = res.headers.get("Content-Length");
-        const size = len ? Number(len) : 0;
-        foundApk = { url: path, size };
-        readyUI(size);
-        return;
-      }
-    }catch(e){}
-  }
-
-  for(const path of APK_PATHS){
-    try{
-      const res = await fetch(path, {
-        method: "GET",
-        headers: { "Range": "bytes=0-0" },
-        cache: "no-store"
-      });
-      if(res.ok || res.status === 206){
-        let size = 0;
-        const range = res.headers.get("Content-Range");
-        if(range){ const m = range.match(/\/(\d+)$/); if(m) size = Number(m[1]); }
-        else { const len = res.headers.get("Content-Length"); if(len) size = Number(len); }
-        foundApk = { url: path, size };
-        readyUI(size);
-        return;
-      }
-    }catch(e){}
-  }
-
-  foundApk = null;
-  hint.textContent = "APK not found in assets";
-  hint.className = "size-hint error";
-  btn.disabled = false;
-  $("btnText").textContent = "Download Android App";
-}
-
-function readyUI(size){
-  const hint = $("sizeHint");
-  hint.textContent = size ? ("Ready · " + formatBytes(size)) : "Ready to download";
-  hint.className = "size-hint ready";
-  $("downloadBtn").disabled = false;
-  $("btnText").textContent = size ? ("Download · " + formatBytes(size)) : "Download Android App";
-}
-
-function setProgress(pct, loaded, total, speed){
-  const p = Math.max(0, Math.min(100, Math.floor(pct)));
-  $("pctNum").textContent = p;
-  $("barFill").style.width = p + "%";
-  $("loadedText").textContent = formatBytes(loaded);
-  $("totalText").textContent = total > 0 ? formatBytes(total) : "— MB";
-  $("speedText").textContent = formatSpeed(speed);
-}
-
-async function startDownload(){
-  if(downloading) return;
-  if(!foundApk){
-    showToast("Error: APK assets mein nahi mili", true);
-    $("sizeHint").textContent = "Upload assets/MrCrazy Digital Hub.apk";
-    $("sizeHint").className = "size-hint error";
-    return;
-  }
-
-  downloading = true;
-  const btn = $("downloadBtn");
-  btn.disabled = true;
-  $("btnText").textContent = "Downloading…";
-  $("sizeHint").style.display = "none";
-  $("progressWrap").classList.add("active");
-  $("statusLine").textContent = "Connecting…";
-  $("statusLine").className = "status-line";
-  setProgress(0, 0, foundApk.size || 0, 0);
-
-  const startTime = Date.now();
-  let lastLoaded = 0, lastTime = startTime;
-
-  try{
-    const res = await fetch(foundApk.url, { cache: "no-store" });
-    if(!res.ok) throw new Error("HTTP " + res.status);
-
-    const total = Number(res.headers.get("Content-Length")) || foundApk.size || 0;
-    if(total) foundApk.size = total;
-
-    if(!res.body || !res.body.getReader){
-      $("statusLine").textContent = "Downloading file…";
-      const blob = await res.blob();
-      setProgress(100, blob.size, blob.size, 0);
-      saveBlob(blob);
-      finishOk(blob.size);
-      return;
-    }
-
-    const reader = res.body.getReader();
-    const chunks = [];
-    let loaded = 0;
-    $("statusLine").textContent = "Downloading…";
-
-    while(true){
-      const { done, value } = await reader.read();
-      if(done) break;
-      chunks.push(value);
-      loaded += value.length;
-
-      const now = Date.now();
-      const dt = (now - lastTime) / 1000;
-      let speed = 0;
-      if(dt >= 0.15){
-        speed = (loaded - lastLoaded) / dt;
-        lastLoaded = loaded;
-        lastTime = now;
-      } else {
-        const totalDt = (now - startTime) / 1000;
-        speed = totalDt > 0 ? loaded / totalDt : 0;
-      }
-
-      const pct = total > 0 ? (loaded / total) * 100 : 0;
-      setProgress(pct, loaded, total, speed);
-    }
-
-    setProgress(100, loaded, total || loaded, 0);
-    $("statusLine").textContent = "Saving file…";
-    const blob = new Blob(chunks, { type: "application/vnd.android.package-archive" });
-    saveBlob(blob);
-    finishOk(loaded);
-
-  }catch(err){
-    console.error(err);
-    $("statusLine").textContent = "Download failed — try again";
-    $("statusLine").className = "status-line error";
-    showToast("Download error: file not reachable", true);
-    btn.disabled = false;
-    $("btnText").textContent = foundApk.size ? ("Download · " + formatBytes(foundApk.size)) : "Download Android App";
-    $("sizeHint").style.display = "block";
-    downloading = false;
-  }
-}
-
-function saveBlob(blob){
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "MrCrazy Digital Hub.apk";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-}
-
-function finishOk(bytes){
-  $("statusLine").textContent = "✓ Download complete · " + formatBytes(bytes);
-  $("statusLine").className = "status-line done";
-  $("speedText").textContent = "Done";
-  showToast("App downloaded successfully!");
-  $("downloadBtn").disabled = false;
-  $("btnText").textContent = "Download Again";
-  downloading = false;
-}
-
-detectApk();
+init();
 </script>
 </body>
 </html>
