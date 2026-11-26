@@ -561,60 +561,131 @@ const DEFAULT_DATA = {
 };
 
 const DB = "https://website-create-ec499-default-rtdb.firebaseio.com";
+const CATALOG_PATH = "/hafiz_sweets/catalog";
 const CUSTOM_PATH = "/hafiz_sweets/custom_items";
 const ISSUES_PATH = "/hafiz_sweets/issues";
 const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
 
 let data = {};
-let customItems = [];
 let currentCategory = 'ALL';
 let audioCtx = null;
 let specialOrdersData = null;
 
 function init() {
-  loadCustom().then(() => {
-    mergeData();
+  loadCatalog().then(() => {
     renderTabs();
     renderCategories();
     setupSearch();
     checkBanner();
   });
+  // Auto refresh so Admin ke naye items User pe NEW badge ke sath dikhein
+  setInterval(() => {
+    if (currentCategory === 'SPECIAL') return;
+    loadCatalog().then(() => {
+      renderTabs();
+      renderCategories();
+      checkBanner();
+    });
+  }, 30000);
 }
 
-async function loadCustom() {
+function markAndSortNew(catalog) {
+  Object.keys(catalog).forEach(cat => {
+    const arr = catalog[cat] || [];
+    arr.forEach(item => {
+      item.isNew = !!(item.addedAt && (Date.now() - item.addedAt) < SEVEN_DAYS);
+    });
+    arr.sort((a, b) => {
+      if (a.isNew && !b.isNew) return -1;
+      if (!a.isNew && b.isNew) return 1;
+      return 0;
+    });
+  });
+  return catalog;
+}
+
+function mergeCustomsInto(catalog, customs) {
+  if (!Array.isArray(customs) || !customs.length) return catalog;
+  customs.forEach(item => {
+    const cat = item.category || 'SWEETS';
+    if (!catalog[cat]) catalog[cat] = [];
+    const exists = catalog[cat].some(x =>
+      (x.name || '').toLowerCase() === (item.name || '').toLowerCase() &&
+      (x.code || '') === (item.code || '')
+    );
+    if (!exists) {
+      catalog[cat].unshift({
+        name: item.name,
+        urdu: item.urdu || '',
+        code: item.code || '',
+        addedAt: item.addedAt || Date.now()
+      });
+    } else {
+      // update addedAt if custom has newer
+      const hit = catalog[cat].find(x =>
+        (x.name || '').toLowerCase() === (item.name || '').toLowerCase() &&
+        (x.code || '') === (item.code || '')
+      );
+      if (hit && item.addedAt && (!hit.addedAt || item.addedAt > hit.addedAt)) {
+        hit.addedAt = item.addedAt;
+      }
+    }
+  });
+  return catalog;
+}
+
+async function loadCatalog() {
+  let catalog = null;
+  let customs = [];
+
+  // 1) Full catalog from Firebase
   try {
-    const r = await fetch(DB + CUSTOM_PATH + ".json?t=" + Date.now());
+    const r = await fetch(DB + CATALOG_PATH + ".json?t=" + Date.now());
     if (r.ok) {
       const c = await r.json();
-      customItems = Array.isArray(c) ? c : [];
-      localStorage.setItem('hafiz_custom_items', JSON.stringify(customItems));
-    } else {
-      customItems = JSON.parse(localStorage.getItem('hafiz_custom_items') || '[]');
+      if (c && typeof c === 'object' && !Array.isArray(c) && Object.keys(c).length) {
+        catalog = c;
+      }
     }
-  } catch (e) {
-    try { customItems = JSON.parse(localStorage.getItem('hafiz_custom_items') || '[]'); }
-    catch (x) { customItems = []; }
+  } catch (e) { console.warn('catalog fetch', e); }
+
+  // 2) Custom/new items backup from Firebase
+  try {
+    const r2 = await fetch(DB + CUSTOM_PATH + ".json?t=" + Date.now());
+    if (r2.ok) {
+      const c2 = await r2.json();
+      if (Array.isArray(c2)) customs = c2;
+    }
+  } catch (e) { console.warn('custom fetch', e); }
+
+  // 3) Local fallbacks
+  if (!catalog) {
+    try {
+      const local = JSON.parse(localStorage.getItem('hafiz_catalog') || 'null');
+      if (local && Object.keys(local).length) catalog = local;
+    } catch (x) {}
   }
+  if (!customs.length) {
+    try {
+      const lc = JSON.parse(localStorage.getItem('hafiz_custom_items') || '[]');
+      if (Array.isArray(lc)) customs = lc;
+    } catch (x) {}
+  }
+
+  // 4) Seed from hardcoded if still empty
+  if (!catalog) {
+    catalog = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+
+  // 5) Always merge customs (new items) on top
+  catalog = mergeCustomsInto(catalog, customs);
+  data = markAndSortNew(catalog);
+  localStorage.setItem('hafiz_catalog', JSON.stringify(data));
+  if (customs.length) localStorage.setItem('hafiz_custom_items', JSON.stringify(customs));
 }
 
 function isNewItem(item) {
-  if (!item.addedAt) return true; // legacy
-  return (Date.now() - item.addedAt) < SEVEN_DAYS;
-}
-
-function mergeData() {
-  data = JSON.parse(JSON.stringify(DEFAULT_DATA));
-  customItems.forEach(item => {
-    if (data[item.category]) {
-      data[item.category].unshift({
-        name: item.name,
-        urdu: item.urdu,
-        code: item.code,
-        isNew: isNewItem(item),
-        addedAt: item.addedAt
-      });
-    }
-  });
+  return !!(item.isNew || (item.addedAt && (Date.now() - item.addedAt) < SEVEN_DAYS));
 }
 
 function renderTabs() {
@@ -627,6 +698,17 @@ function renderTabs() {
   }).join('');
 }
 
+function sortNewFirst(items) {
+  return items.slice().sort((a, b) => {
+    const an = isNewItem(a) ? 1 : 0;
+    const bn = isNewItem(b) ? 1 : 0;
+    if (bn !== an) return bn - an; // NEW first
+    // among NEW, newest addedAt first
+    if (an && bn) return (b.addedAt || 0) - (a.addedAt || 0);
+    return 0;
+  });
+}
+
 function renderCategories() {
   if (currentCategory === 'SPECIAL') {
     renderSpecialOrdersView();
@@ -634,16 +716,36 @@ function renderCategories() {
   }
   const query = document.getElementById('searchInput').value.trim().toLowerCase();
   let html = '', total = 0;
+
+  // Collect all NEW items (any category) for pinned section when on ALL
+  if (currentCategory === 'ALL' && !query) {
+    const allNew = [];
+    Object.keys(data).forEach(cat => {
+      (data[cat] || []).forEach(item => {
+        if (isNewItem(item)) allNew.push({ ...item, _cat: cat });
+      });
+    });
+    allNew.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+    if (allNew.length) {
+      html += `<div class="category-section" style="margin-bottom:18px;">
+        <div class="category-title" style="color:#E91E63;">✨ NEW • Pinned 7 days <span style="font-weight:400;font-size:0.85rem;color:#999;">(${allNew.length})</span></div>
+        <div class="items-grid">${allNew.map(i => renderCard(i)).join('')}</div>
+      </div>`;
+    }
+  }
+
   Object.keys(data).forEach(cat => {
-    let items = data[cat];
+    let items = data[cat] || [];
     if (query) {
       items = items.filter(i =>
-        i.name.toLowerCase().includes(query) ||
-        i.urdu.includes(query) ||
-        (i.code && i.code.toLowerCase().includes(query))
+        (i.name || '').toLowerCase().includes(query) ||
+        (i.urdu || '').includes(query) ||
+        (i.code && String(i.code).toLowerCase().includes(query))
       );
     }
     if (currentCategory !== 'ALL' && currentCategory !== cat) items = [];
+    // Always pin NEW items to top of this category for 7 days
+    items = sortNewFirst(items);
     if (items.length > 0) {
       total += items.length;
       html += `<div class="category-section">
@@ -653,13 +755,14 @@ function renderCategories() {
     }
   });
   document.getElementById('categoriesContainer').innerHTML = html;
-  document.getElementById('noResults').classList.toggle('show', total === 0);
+  document.getElementById('noResults').classList.toggle('show', total === 0 && !html);
 }
 
 function renderCard(item) {
-  return `<div class="item-card ${item.isNew?'new-item':''}" onclick="copyCode('${item.code||''}','${item.name.replace(/'/g,"\\'")}')">
+  const neu = isNewItem(item);
+  return `<div class="item-card ${neu?'new-item':''}" onclick="copyCode('${item.code||''}','${item.name.replace(/'/g,"\\'")}')">
     <div class="item-info">
-      <div class="item-name">${item.name}</div>
+      <div class="item-name">${item.name}${neu ? ' <span style="font-size:0.65rem;background:#E91E63;color:#fff;padding:1px 6px;border-radius:4px;font-weight:700;">NEW</span>' : ''}</div>
       <div class="item-urdu">${item.urdu||''}</div>
     </div>
     <div class="item-code ${item.code?'':'empty'}">${item.code||'N/A'}</div>
@@ -715,7 +818,12 @@ function playClick() {
 }
 
 function checkBanner() {
-  const hasNew = customItems.some(isNewItem);
+  let hasNew = false;
+  Object.keys(data).forEach(cat => {
+    (data[cat] || []).forEach(item => {
+      if (isNewItem(item)) hasNew = true;
+    });
+  });
   document.getElementById('newBanner').classList.toggle('show', hasNew);
   if (hasNew) {
     document.getElementById('newBanner').textContent = '✨ New items added! Pink NEW badge (last 7 days)';
@@ -918,11 +1026,12 @@ document.querySelectorAll('.modal-overlay').forEach(el => {
 });
 
 window.addEventListener('storage', (e) => {
-  if (e.key === 'hafiz_custom_items') {
-    loadCustom();
-    mergeData();
-    renderCategories();
-    checkBanner();
+  if (e.key === 'hafiz_catalog' || e.key === 'hafiz_custom_items') {
+    loadCatalog().then(() => {
+      renderTabs();
+      renderCategories();
+      checkBanner();
+    });
   }
 });
 
